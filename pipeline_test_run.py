@@ -7,6 +7,7 @@ from geometadata_extractor import extract_gis_metadata
 from vector_geometry_check import inspect_vector_quality
 from create_zip import zip_in_memory
 from build_rest_payload import create_dspace_rest_payload
+from build_inspire_xml import create_inspire_xml
 from dspace_insert import DSpaceClient
 from prepare_geojson_preview import geojson_preview
 from prepare_raster_preview import raster_preview
@@ -17,13 +18,16 @@ from prepare_raster_preview import raster_preview
 #TEST_FILE = "test_data/zanikle.shp"
 #TEST_FILE = "test_data/bez_crs/data_bez_crs.shp"
 
-#TEST_FILE = r"test_data/obce_arccr.gpkg"
-#PREVIEW_FILE = r"test_data/simplified/obce_simplified.geojson"
-#METADATA_REST_FILE = "geoccmm_mandatory_example_restAPIformat.json"
+TEST_FILE = r"test_data/obce_arccr.gpkg"
+PREVIEW_FILE = r"test_data/simplified/obce_simplified.geojson"
+METADATA_REST_FILE = "geoccmm_mandatory_example_restAPIformat.json"
 
-TEST_FILE = r"test_data/dem.tif"
-PREVIEW_FILE = r"test_data/simplified/dem.png"
-METADATA_REST_FILE = "dem_deposit_restAPIformat.json"
+DEPOSIT_FILE = "obce_deposit.json"          # output of the metadata form (GeoCCMM record)
+METADATA_FORM_OUTPUT = "inspire_obce.xml"   # INSPIRE XML written here
+
+#TEST_FILE = r"test_data/dem.tif"
+#PREVIEW_FILE = r"test_data/simplified/dem.png"
+#METADATA_REST_FILE = "dem_deposit_restAPIformat.json"
 
 
 CONFIG_FILE = "config.env"
@@ -95,6 +99,13 @@ def main():
     print("=" * 55)
     print(json.dumps(gis_metadata, indent=2, ensure_ascii=False))
     print("=" * 55 + "\n")
+
+    # 4b. Step: INSPIRE metadata (ISO 19139 XML) from the form output + extracted GIS metadata
+    print("[>] Building INSPIRE metadata XML...")
+    inspire = create_inspire_xml(DEPOSIT_FILE, gis_metadata, METADATA_FORM_OUTPUT)
+    print(f"[✓] INSPIRE metadata written: {inspire['path']}")
+    for warning in inspire["warnings"]:
+        print(f"[!] {warning}")
 
     # 5. step: ZIP
     print("[>] Compressing dataset into memory (ZIP)...")
